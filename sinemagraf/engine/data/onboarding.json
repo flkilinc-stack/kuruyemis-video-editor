@@ -1,0 +1,85 @@
+{
+  "_aciklama": "İlk kayıt soruları. Her seçenek profili etkiler: axes = {eksen: [hedef, ağırlık]}, importance = {eksen: önem artışı}, flags = {rahatsızlık: hassasiyet}, moods = sevilen ruh halleri. 'coklu': true olan sorularda birden fazla seçim yapılabilir.",
+  "sorular": [
+    {
+      "id": "cuma_aksami",
+      "soru": "Cuma akşamı, haftanın yorgunluğu üstünde. Hangisini açarsın?",
+      "secenekler": [
+        {"id": "a", "metin": "Kafa dağıtan bir komedi", "axes": {"mizah": [0.85, 1.0], "karmasiklik": [0.2, 0.6], "ton": [0.2, 0.6]}, "moods": ["eğlenceli", "rahatlatıcı"]},
+        {"id": "b", "metin": "Beni koltuğa çivileyen bir gerilim", "axes": {"gerilim": [0.85, 1.0], "tempo": [0.75, 0.6]}, "moods": ["gergin"]},
+        {"id": "c", "metin": "Günlerce aklımdan çıkmayacak bir yapım", "axes": {"karmasiklik": [0.85, 1.0], "duygu": [0.65, 0.4]}, "moods": ["düşündürücü"]},
+        {"id": "d", "metin": "İçime dokunan duygusal bir hikâye", "axes": {"duygu": [0.9, 1.0], "odak": [0.8, 0.6]}, "moods": ["duygusal"]}
+      ]
+    },
+    {
+      "id": "rahatsizlik",
+      "soru": "Bir filmde seni en çok ne rahatsız eder? (birden fazla seçebilirsin)",
+      "coklu": true,
+      "secenekler": [
+        {"id": "mantik", "metin": "Mantık hataları", "flags": {"mantik_bosluklari": 0.9}, "importance": {"karmasiklik": 0.15}},
+        {"id": "yavas", "metin": "Yavaş tempo", "flags": {"yavas_acilis": 0.9}, "axes": {"tempo": [0.75, 0.7]}, "importance": {"tempo": 0.3}},
+        {"id": "dram", "metin": "Gereksiz uzatılmış dram", "flags": {"uzatilmis_dram": 0.9}},
+        {"id": "klise", "metin": "Klişeler", "flags": {"klise": 0.9}},
+        {"id": "romantik", "metin": "Zorla eklenmiş aşk hikâyesi", "flags": {"romantik_yan_hikaye": 0.9}},
+        {"id": "final", "metin": "Tatminsiz final", "flags": {"kotu_final": 0.9}, "axes": {"belirsizlik": [0.25, 0.5]}},
+        {"id": "siddet", "metin": "Sert şiddet sahneleri", "flags": {"sert_siddet": 0.9}}
+      ]
+    },
+    {
+      "id": "son",
+      "soru": "Bir hikâyenin sonu sence nasıl olmalı?",
+      "secenekler": [
+        {"id": "a", "metin": "Her şey net çözülmeli", "axes": {"belirsizlik": [0.1, 1.2]}, "importance": {"belirsizlik": 0.3}},
+        {"id": "b", "metin": "Biraz soru işareti bırakmalı", "axes": {"belirsizlik": [0.5, 0.8]}},
+        {"id": "c", "metin": "Günlerce tartışacağım açık uçlu bir son", "axes": {"belirsizlik": [0.9, 1.2]}, "importance": {"belirsizlik": 0.3}}
+      ]
+    },
+    {
+      "id": "karakter",
+      "soru": "Hangi karakter tipine kendini daha yakın hissediyorsun?",
+      "secenekler": [
+        {"id": "a", "metin": "Hatalarına rağmen doğru olanı yapan kahraman", "axes": {"ahlak": [0.25, 1.0]}},
+        {"id": "b", "metin": "Kendi kurallarıyla yaşayan gri anti-kahraman", "axes": {"ahlak": [0.9, 1.2]}, "importance": {"ahlak": 0.3}},
+        {"id": "c", "metin": "Sıradan ama içi derin bir insan", "axes": {"odak": [0.9, 1.0], "gerceklik": [0.85, 0.6]}},
+        {"id": "d", "metin": "Zekâsıyla herkesi alt eden dahi", "axes": {"karmasiklik": [0.8, 0.8], "tempo": [0.7, 0.5]}}
+      ]
+    },
+    {
+      "id": "tempo",
+      "soru": "Tempo konusunda hangisi sensin?",
+      "secenekler": [
+        {"id": "a", "metin": "Yavaş yanan hikâyelere bayılırım", "axes": {"tempo": [0.2, 1.3]}, "importance": {"tempo": 0.3}},
+        {"id": "b", "metin": "Dengeli olsun yeter", "axes": {"tempo": [0.5, 0.8]}},
+        {"id": "c", "metin": "Durmadan bir şey olmalı", "axes": {"tempo": [0.9, 1.3]}, "importance": {"tempo": 0.3}, "flags": {"yavas_acilis": 0.7}}
+      ]
+    },
+    {
+      "id": "atmosfer",
+      "soru": "Hangi atmosfer seni içine çeker?",
+      "secenekler": [
+        {"id": "a", "metin": "Karanlık ve ağır", "axes": {"ton": [0.85, 1.0]}, "moods": ["karanlık"]},
+        {"id": "b", "metin": "Acı-tatlı, ikisi bir arada", "axes": {"ton": [0.5, 0.8]}, "moods": ["melankolik"]},
+        {"id": "c", "metin": "Umutlu, içimi ısıtsın", "axes": {"ton": [0.15, 1.0]}, "moods": ["umut verici"]}
+      ]
+    },
+    {
+      "id": "dunya",
+      "soru": "Hikâye hangi dünyada geçsin?",
+      "secenekler": [
+        {"id": "a", "metin": "Bize benzeyen, gerçekçi dünyalar", "axes": {"gerceklik": [0.9, 1.0]}},
+        {"id": "b", "metin": "Fark etmez, hikâye iyi olsun", "axes": {"gerceklik": [0.5, 0.3]}},
+        {"id": "c", "metin": "Başka dünyalar, fantastik evrenler", "axes": {"gerceklik": [0.15, 1.0]}, "moods": ["macera dolu"]}
+      ]
+    },
+    {
+      "id": "kalan_his",
+      "soru": "Bir yapım bittiğinde içinde en çok hangi his kalsın?",
+      "secenekler": [
+        {"id": "a", "metin": "Kahkaha", "axes": {"mizah": [0.8, 1.0]}, "importance": {"mizah": 0.2}},
+        {"id": "b", "metin": "Kalp çarpıntısı", "axes": {"gerilim": [0.8, 1.0]}, "importance": {"gerilim": 0.2}},
+        {"id": "c", "metin": "Gözyaşı, dokunulmuşluk", "axes": {"duygu": [0.9, 1.0]}, "importance": {"duygu": 0.2}},
+        {"id": "d", "metin": "\"Vay be, bunu hiç düşünmemiştim\"", "axes": {"karmasiklik": [0.85, 1.0], "belirsizlik": [0.6, 0.4]}, "importance": {"karmasiklik": 0.2}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinemagraf Prototip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sıcak, kendinden emin bir tüketici uygulaması; gerçekten çıkmış bir ürün gibi.
+   IDEA: sinema bileti — her öneri koparılabilir bir bilet, uyum yüzdesi koltuk numarası gibi.
+   PICTURE: çalışan uygulamanın kendisi; sonuçta arketip kartı bir film afişi.
+   COLOUR and TYPE: kadife kırmızı + mürekkep + gül kurusu; Unbounded başlık, Inter metin.
+   LAYOUT: ortada tek sütun uygulama, geniş ekranda sonuçlar iki sütun. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f8f3ee,#170a0e);--card:light-dark(#fffdfb,#24121a);--ink:light-dark(#201418,#f6ebe8);
+ --mute:light-dark(#6f5b60,#c3a9ae);--line:light-dark(#e8dcd6,#3b2229);--red:light-dark(#b3122e,#ff4d6a);
+ --redbg:#9e0f28;--rose:light-dark(#f3dcd8,#3a1820);--ok:light-dark(#1d7a4f,#5fd39a);--warn:light-dark(#b3122e,#ff8197)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Unbounded,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,50px);font-weight:700}h2{font-size:clamp(22px,3.4vw,30px);font-weight:700}h3{font-size:18px;font-weight:500}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);background:var(--redbg);color:#fff}
+header .logo{font-family:Unbounded;font-weight:700;font-size:18px;display:flex;gap:10px;align-items:center}
+header button{color:#fff;opacity:.85;min-height:44px;padding:0 6px}
+main{max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 80px}
+.narrow{max-width:680px;margin:0 auto}
+.btn{min-height:48px;padding:0 22px;border-radius:999px;background:var(--red);color:#fff;font-weight:600}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.ghost{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line)}
+.lead{font-size:18px;color:var(--mute);max-width:56ch;margin:16px 0 28px}
+.hero{display:grid;gap:28px}
+.strip{display:flex;gap:10px;overflow:hidden;margin:8px 0 28px;mask-image:linear-gradient(90deg,#000 70%,transparent)}
+.strip span{flex:none;padding:10px 14px;border-radius:10px;background:var(--rose);font-size:14px;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prog{height:6px;border-radius:9px;background:var(--line);margin:0 0 28px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--red);transition:width .3s}
+.opts{display:grid;gap:10px;margin:24px 0}
+.opt{text-align:left;padding:16px 18px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);min-height:56px;font-size:17px}
+.opt[aria-pressed=true]{border-color:var(--red);background:var(--rose)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:20px 0}
+.tile{position:relative;text-align:left;padding:14px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);min-height:92px}
+.tile b{display:block;font-weight:600;line-height:1.25}.tile small{color:var(--mute);font-size:13px}
+.tile[data-s=like]{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.tile[data-s=dislike]{border-color:var(--warn);opacity:.75}
+.tile .st{position:absolute;top:8px;right:10px;font-size:13px;font-weight:600}
+.sticky{position:sticky;bottom:0;padding:14px 0;background:linear-gradient(transparent,var(--bg) 35%);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+@media(max-width:860px){.res{grid-template-columns:minmax(0,1fr)}}
+.poster{background:var(--redbg);color:#fff;border-radius:20px;padding:28px;position:relative;overflow:hidden}
+.poster:after{content:"";position:absolute;inset:auto -60px -80px auto;width:240px;height:240px;border-radius:50%;background:radial-gradient(#ff6b81aa,transparent 70%)}
+.poster .k{font-size:14px;opacity:.8}.poster h2{font-size:clamp(30px,4.6vw,44px);margin:6px 0 12px}
+.poster p{margin:0 0 18px;max-width:40ch}
+.ax{margin:14px 0 0;position:relative;z-index:1}
+.ax .l{display:flex;justify-content:space-between;font-size:13px;opacity:.85}
+.ax .bar{height:8px;border-radius:9px;background:#ffffff33;position:relative;margin-top:6px}
+.ax .bar i{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 0 4px #ffffff40}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;position:relative;z-index:1}
+.chips span{font-size:13px;padding:5px 10px;border-radius:999px;background:#ffffff26}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;margin-top:20px}
+.notif{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.notif .ic{width:44px;height:44px;border-radius:12px;background:var(--redbg);display:grid;place-items:center;color:#fff;font-family:Unbounded;font-weight:700}
+.notif small{color:var(--mute)}
+input[type=search]{width:100%;font-size:16px;min-height:48px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+.verdict{margin-top:14px;padding:16px;border-radius:14px;background:var(--rose)}
+.verdict .v{font-family:Unbounded;font-size:20px}
+ul.rs{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px;font-size:15px}
+ul.rs li{padding-left:22px;position:relative}ul.rs li:before{position:absolute;left:0;font-weight:700}
+ul.rs li.y:before{content:"✓";color:var(--ok)}ul.rs li.n:before{content:"✕";color:var(--warn)}
+.tabs{display:flex;gap:6px;margin:4px 0 14px}.tabs button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ticket{display:grid;grid-template-columns:92px minmax(0,1fr);background:var(--card);border:1.5px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.ticket .pct{background:var(--redbg);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:2px dashed var(--bg);padding:12px 6px}
+.ticket .pct b{font-family:Unbounded;font-size:26px}.ticket .pct small{font-size:12px;opacity:.8;text-align:center}
+.ticket .body{padding:14px 16px}
+.ticket .meta{color:var(--mute);font-size:13px}
+.ticket select{margin-top:10px;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 10px;font-size:14px;max-width:100%}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;transition:transform .3s;z-index:9;max-width:90vw}
+.toast.on{transform:translate(-50%,0)}
+.foot{margin-top:36px;color:var(--mute);font-size:13px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){.ticket{grid-template-columns:74px minmax(0,1fr)}.ticket .pct b{font-size:21px}.poster{padding:22px}}
+</style>
+</head>
+<body>
+<header><div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="5" width="24" height="16" rx="3" fill="#fff"/><circle cx="13" cy="13" r="4.5" fill="#9e0f28"/><rect x="1" y="5" width="3" height="16" fill="#ffffff80"/><rect x="22" y="5" width="3" height="16" fill="#ffffff80"/></svg>Sinemagraf</div><button id="reset" type="button">Baştan başla</button></header>
+<main id="app"><p>Yükleniyor…</p></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/*@@DATA@@*/
+/*@@ENGINE@@*/
+{
+const E = createEngine(DATA);
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S;
+function fresh() { S = { view: 'intro', qi: 0, answers: {}, picks: {}, tab: null, ask: '', profile: null }; }
+fresh();
+
+const PRESETS = {
+  hizli: { answers: { cuma_aksami: 'b', rahatsizlik: ['mantik', 'yavas'], son: 'a', karakter: 'd', tempo: 'c', atmosfer: 'b', dunya: 'b', kalan_his: 'b' }, picks: { 'the-dark-knight': 'like', 'mad-max-fury-road': 'like', 'knives-out': 'like' } },
+  yavas: { answers: { cuma_aksami: 'c', rahatsizlik: ['klise', 'romantik'], son: 'c', karakter: 'c', tempo: 'a', atmosfer: 'a', dunya: 'a', kalan_his: 'd' }, picks: { 'true-detective-s1': 'like', 'the-leftovers': 'like', 'kis-uykusu': 'like', 'money-heist': 'dislike' } },
+};
+
+function build() {
+  const p = E.newProfile();
+  for (const [q, c] of Object.entries(S.answers)) E.applyAnswer(p, q, c);
+  for (const [id, s] of Object.entries(S.picks)) s === 'like' ? E.addLiked(p, E.byId[id]) : E.addDisliked(p, E.byId[id]);
+  S.profile = p;
+}
+
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); }
+
+function viewIntro() {
+  const names = E.titles.slice(0, 16).map(t => `<span>${esc(t.ad)}</span>`).join('');
+  return `<section class="narrow hero">
+    <div><h1>Ne izleyeceğine değil, neden seveceğine bakıyoruz.</h1>
+    <p class="lead">8 kısa soru ve sevdiğin birkaç yapımla sinema karakterini çıkaralım. Sonra sana gerekçeli öneriler verelim, gerektiğinde de “bunu izleme” diyelim.</p>
+    <div class="strip" aria-hidden="true">${names}</div>
+    <div class="row"><button class="btn" data-go="start">Başla · 2 dakika</button></div></div>
+    <div><p style="color:var(--mute);margin:0 0 10px">Ya da hazır bir profille hemen dene:</p>
+    <div class="row"><button class="ghost" data-preset="hizli">Hızlı tempo seven biri</button><button class="ghost" data-preset="yavas">Yavaş, karanlık hikâye seven biri</button></div></div>
+  </section>`;
+}
+
+function viewQuestion() {
+  const q = DATA.questions[S.qi], sel = [].concat(S.answers[q.id] || []);
+  const opts = q.secenekler.map(o => `<button class="opt" data-opt="${esc(o.id)}" aria-pressed="${sel.includes(o.id)}">${esc(o.metin)}</button>`).join('');
+  return `<section class="narrow">
+    <div class="prog" aria-hidden="true"><i style="width:${(S.qi / (DATA.questions.length + 1)) * 100}%"></i></div>
+    <p style="color:var(--mute);margin:0 0 8px">Soru ${S.qi + 1} / ${DATA.questions.length}</p>
+    <h2>${esc(q.soru)}</h2>
+    <div class="opts">${opts}</div>
+    <div class="row" style="justify-content:space-between">
+      <button class="ghost" data-go="back">Geri</button>
+      <div class="row"><button class="ghost" data-go="skip">Atla</button>${q.coklu ? `<button class="btn" data-go="next">Devam</button>` : ''}</div>
+    </div></section>`;
+}
+
+function viewPick() {
+  const n = Object.values(S.picks).filter(s => s === 'like').length;
+  const tiles = E.titles.map(t => {
+    const s = S.picks[t.id] || '';
+    return `<button class="tile" data-pick="${esc(t.id)}" data-s="${s}" aria-label="${esc(t.ad)}${s ? ', ' + (s === 'like' ? 'sevdim' : 'sevmedim') : ''}">
+      ${s ? `<span class="st">${s === 'like' ? '♥ Sevdim' : '✕ Sevmedim'}</span>` : ''}
+      <b>${esc(t.ad)}</b><small>${t.yil} · ${t.tip}</small></button>`;
+  }).join('');
+  return `<section>
+    <div class="prog" aria-hidden="true"><i style="width:${(DATA.questions.length / (DATA.questions.length + 1)) * 100}%"></i></div>
+    <h2>Sevdiğin yapımları seç</h2>
+    <p class="lead" style="margin-bottom:0">Bir kez dokun: sevdim. İki kez: sevmedim. En az 3 tane seç; ne kadar çok, o kadar isabetli.</p>
+    <div class="grid">${tiles}</div>
+    <div class="sticky"><span>${n} seçildi</span><button class="btn" data-go="finish" ${n < 3 ? 'disabled' : ''}>Karakterimi çıkar</button></div>
+  </section>`;
+}
+
+function viewResult() {
+  const p = S.profile, arch = E.archetypes(p), a = arch[0];
+  const top = [...E.AX].sort((x, y) => E.importance(p, y) - E.importance(p, x)).slice(0, 5);
+  const bars = top.map(k => `<div class="ax"><div class="l"><span>${esc(E.AXB[k].low)}</span><span>${esc(E.AXB[k].high)}</span></div>
+     <div class="bar"><i style="left:${(E.pref(p, k) * 100).toFixed(1)}%"></i></div></div>`).join('');
+  const sens = DATA.flags.filter(f => E.sens(p, f.key) >= 0.5).map(f => `<span>Hassas: ${esc(f.label.toLocaleLowerCase('tr'))}</span>`).join('');
+  const recs = E.recommend(p, 6, S.tab);
+  const wk = E.recommend(p, 1)[0];
+  const fbOpts = Object.entries(DATA.feedback).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  const tickets = recs.map(m => `<article class="ticket">
+      <div class="pct"><b>%${m.score}</b><small>${m.verdict === 'izle' ? 'tam sana göre' : m.verdict === 'dene' ? 'bir şans ver' : 'sana göre değil'}</small></div>
+      <div class="body"><h3>${esc(m.title.ad)}</h3><div class="meta">${m.title.yil} · ${m.title.tip} · ${esc(m.title.turler.join(', '))}</div>
+      <ul class="rs">${m.reasons.slice(0, 2).map(r => `<li class="y">${esc(r)}</li>`).join('')}${m.warnings.slice(0, 1).map(w => `<li class="n">${esc(w)}</li>`).join('')}</ul>
+      <select data-fb="${esc(m.title.id)}" aria-label="${esc(m.title.ad)} için geri bildirim"><option value="">İzledim, şöyleydi…</option>${fbOpts}</select></div>
+    </article>`).join('') || '<p>Bu filtrede önerecek yapım kalmadı.</p>';
+  const list = E.titles.map(t => `<option value="${esc(t.ad)}">`).join('');
+  return `<div class="res">
+   <section>
+    <div class="poster"><div class="k">Sinema karakterin</div><h2>${esc(a.ad)}</h2><p>${esc(a.tarif)}</p>
+      <div class="k">Seni en iyi anlatan eksenler</div>${bars}
+      <div class="chips"><span>İkincil: ${esc(arch[1].ad)}</span>${sens}</div></div>
+    <div class="row" style="margin-top:12px"><button class="ghost" data-go="share">Karnemi kopyala</button></div>
+    ${wk ? `<div class="card notif"><div class="ic">S</div><div><small>Sinemagraf · Cuma 19:00</small>
+      <div style="font-weight:600">Bu haftanın ${wk.title.tip === 'dizi' ? 'dizisi' : 'filmi'}: ${esc(wk.title.ad)} · %${wk.score} uyum</div>
+      <div style="font-size:15px">${esc(wk.reasons[0] || 'Profilinle güçlü bir uyum yakaladık.')}</div></div></div>` : ''}
+    <div class="card"><h3>Bunu izleyeyim mi?</h3>
+      <p style="color:var(--mute);margin:6px 0 12px;font-size:15px">Bir yapım yaz, profiline göre dürüstçe söyleyelim.</p>
+      <input type="search" id="ask" list="titles" placeholder="ör. Kış Uykusu" value="${esc(S.ask)}" autocomplete="off"><datalist id="titles">${list}</datalist>
+      <div id="verdict">${verdictHtml()}</div></div>
+   </section>
+   <section>
+    <h2>Senin için öneriler</h2>
+    <div class="tabs" role="group" aria-label="Tür filtresi">
+      ${[[null, 'Hepsi'], ['film', 'Filmler'], ['dizi', 'Diziler']].map(([v, l]) => `<button data-tab="${v || ''}" aria-pressed="${S.tab === v}">${l}</button>`).join('')}</div>
+    ${tickets}
+    <p class="foot">İzlediğin bir yapıma geri bildirim verdiğinde profilin anında güncellenir ve öneriler yeniden sıralanır. Örnek katalog: ${E.titles.length} yapım; etiketler elle verilmiş tahminlerdir.</p>
+   </section></div>`;
+}
+
+function verdictHtml() {
+  const t = E.titles.find(t => t.ad.toLocaleLowerCase('tr') === S.ask.trim().toLocaleLowerCase('tr'));
+  if (!t) return S.ask.trim() ? '<p style="color:var(--mute);margin:12px 0 0">Listeden bir yapım seç.</p>' : '';
+  const m = E.score(S.profile, t);
+  const lab = { izle: 'Tam sana göre', dene: 'Bir şans ver', izleme: 'Sana göre değil' }[m.verdict];
+  const ys = m.verdict === 'izleme' ? [] : m.reasons.slice(0, 3), ns = m.verdict === 'izle' ? m.warnings.slice(0, 1) : m.warnings;
+  const tail = m.verdict === 'izleme' ? `%${m.dnf} ihtimalle yarıda bırakırsın. Vaktini harcama.` : m.verdict === 'dene' ? `Yarıda bırakma ihtimalin: %${m.dnf}.` : '';
+  return `<div class="verdict"><div class="v">%${m.score} · ${lab}</div>
+    <ul class="rs">${ys.map(r => `<li class="y">${esc(r)}</li>`).join('')}${ns.map(w => `<li class="n">${esc(w)}</li>`).join('')}</ul>
+    ${tail ? `<p style="margin:10px 0 0;font-weight:600">${tail}</p>` : ''}</div>`;
+}
+
+function render() {
+  app.innerHTML = { intro: viewIntro, q: viewQuestion, pick: viewPick, result: viewResult }[S.view]();
+  const ask = document.getElementById('ask');
+  if (ask) ask.addEventListener('input', () => { S.ask = ask.value; document.getElementById('verdict').innerHTML = verdictHtml(); });
+}
+
+app.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.preset) { const pr = PRESETS[d.preset]; S.answers = structuredClone(pr.answers); S.picks = { ...pr.picks }; build(); S.view = 'result'; S.ask = 'Kış Uykusu'; }
+  else if (d.opt) {
+    const q = DATA.questions[S.qi];
+    if (q.coklu) { const cur = new Set([].concat(S.answers[q.id] || [])); cur.has(d.opt) ? cur.delete(d.opt) : cur.add(d.opt); S.answers[q.id] = [...cur]; }
+    else { S.answers[q.id] = d.opt; return setTimeout(() => { next(); render(); }, 160), render(); }
+  }
+  else if (d.pick) { const s = S.picks[d.pick]; s === 'like' ? S.picks[d.pick] = 'dislike' : s === 'dislike' ? delete S.picks[d.pick] : S.picks[d.pick] = 'like'; }
+  else if (d.tab !== undefined) S.tab = d.tab || null;
+  else if (d.go === 'start') { S.view = 'q'; S.qi = 0; }
+  else if (d.go === 'next') next();
+  else if (d.go === 'skip') { delete S.answers[DATA.questions[S.qi].id]; next(); }
+  else if (d.go === 'back') { if (S.qi > 0) S.qi--; else S.view = 'intro'; }
+  else if (d.go === 'finish') { build(); S.view = 'result'; }
+  else if (d.go === 'share') { share(); return; }
+  else return;
+  render(); window.scrollTo({ top: 0 });
+});
+function next() { if (S.qi < DATA.questions.length - 1) S.qi++; else S.view = 'pick'; }
+
+app.addEventListener('change', ev => {
+  const s = ev.target.closest('select[data-fb]'); if (!s || !s.value) return;
+  const t = E.byId[s.dataset.fb];
+  E.feedback(S.profile, t, s.value);
+  render();
+  toast(`“${DATA.feedback[s.value]}” işlendi, profilin ve önerilerin güncellendi.`);
+});
+
+async function share() {
+  const p = S.profile, a = E.archetypes(p);
+  const top = [...E.AX].sort((x, y) => E.importance(p, y) - E.importance(p, x)).slice(0, 3).map(k => E.describe(k, E.pref(p, k)));
+  const text = `Sinema karakterim: ${a[0].ad} (+ ${a[1].ad}). ${a[0].tarif} En çok: ${top.join(', ')}.`;
+  try { await navigator.clipboard.writeText(text); toast('Karnen panoya kopyalandı.'); } catch { toast(text); }
+}
+
+document.getElementById('reset').addEventListener('click', () => { fresh(); render(); });
+render();
+}
+</script>
+</body>
+</html>
